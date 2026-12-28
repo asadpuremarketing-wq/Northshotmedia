@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../data/nav';
+const here = (href: string) => (href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href));
+---
+<header class="header" data-header>
+  <a class="logo" href="/"><Logo /></a>
+  <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>Menu</button>
+  <nav id="site-nav" aria-label="Main">
+    <ul>{nav.map((n) => <li><a href={n.href} aria-current={here(n.href) ? (Astro.url.pathname === n.href ? 'page' : 'true') : undefined}>{n.label}</a></li>)}</ul>
+  </nav>
+</header>
+
+<style>
+  .header {
+    position: fixed; inset: 0 0 auto; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 4.5rem; padding: 0.5rem var(--edge);
+    background: rgb(0 0 0 / 0.95); backdrop-filter: blur(14px); border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .logo :global(svg) { width: 9.5rem; height: auto; }
+  ul { display: flex; align-items: center; gap: 2rem; }
+  nav a { display: block; padding: 0.5rem 0; font-size: 0.9375rem; font-weight: 500; text-decoration: none; color: #d0d0d0; transition: color 0.2s; }
+  nav a:hover, nav a[aria-current] { color: #fff; }
+  li:last-child a { padding: 0.45rem 1.1rem; border-radius: var(--radius-s); background: #fff; color: #000; font-weight: 600; transition: background-color 0.2s; }
+  li:last-child a:hover, li:last-child a[aria-current] { background: #d6d6d6; color: #000; }
+  .toggle { display: none; background: none; border: 0; padding: 0.6rem 0; font-size: 0.9375rem; font-weight: 500; }
+  @media (max-width: 47.99rem) {
+    .toggle { display: block; }
+    nav { position: absolute; inset: 100% 0 auto; background: #000; border-block: 1px solid var(--line); padding: 0.5rem var(--gutter); display: none; }
+    .header[data-open] nav { display: block; }
+    ul { flex-direction: column; align-items: stretch; gap: 0; }
+    nav a { padding: 0.75rem 0; font-size: 1rem; }
+    li:last-child a { margin-block: 0.5rem 0.75rem; text-align: center; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+  const setOpen = (open: boolean) => {
+    header.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+  };
+  toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+  header.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.hasAttribute('data-open')) { setOpen(false); toggle.focus(); }
+  });
+  matchMedia('(min-width: 48rem)').addEventListener('change', () => setOpen(false));
+</script>

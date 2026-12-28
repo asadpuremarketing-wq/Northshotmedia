@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { sister } from '../data/site';
+---
+<section class="wrap sister" aria-labelledby="sister-title">
+  <div class="reveal">
+    <h2 id="sister-title">{sister.title}</h2>
+    {sister.text.map((t) => <p>{t}</p>)}
+    {sister.url && <a class="btn" href={sister.url} rel="noopener" target="_blank" data-track="cta_click" data-label={`Visit ${sister.name}`}>Visit {sister.name} <Icon name="arrow" size={18} /></a>}
+  </div>
+  <ul>
+    {sister.points.map((p) => <li class="reveal"><span class="chip"><Icon name={p.icon} size={22} /></span><div><h3>{p.title}</h3><p>{p.text}</p></div></li>)}
+  </ul>
+</section>
+
+<style>
+  .sister { display: grid; gap: 2.5rem; padding-bottom: var(--section); }
+  .sister > div > p { margin-top: 1rem; max-width: 34rem; color: #c4c4c4; }
+  .btn { margin-top: 1.75rem; }
+  li { display: flex; gap: 1.1rem; padding-block: 1.4rem; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.125rem; letter-spacing: -0.01em; margin-bottom: 0.25rem; }
+  li p { color: var(--muted); }
+  @media (min-width: 56rem) { .sister { grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: center; } }
+</style>

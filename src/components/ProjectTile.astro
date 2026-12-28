@@ -1,0 +1,45 @@
+---
+/** One portfolio frame. Renders a labelled empty frame until the project has media. */
+import EmptyFrame from './EmptyFrame.astro';
+import { getImage, Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { cities } from '../data/cities';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const place = cities.find((c) => c.slug === project.data.city)?.name;
+const category = [project.data.category, place].filter(Boolean).join(', ');
+const { title, type, image, alt, video } = project.data;
+const full = image && (await getImage({ src: image, width: Math.min(1600, image.width), format: 'webp' }));
+const sizes = type === 'video' ? '(min-width: 48rem) 15rem, 50vw' : '(min-width: 48rem) 18rem, 50vw';
+---
+<li class={`tile reveal ${type}`}>
+  {image ? (
+    <button type="button" data-open-project data-title={title} data-category={category} data-alt={alt}
+      data-video={video && `/media/${video}.mp4`} data-image={full!.src}
+      aria-label={`${type === 'video' ? 'Play video' : 'View photo'}: ${title}`}>
+      <Image src={image} alt="" widths={[360, 540, 720, 1080]} sizes={sizes} loading="lazy" />
+      <span class="label"><b>{title}</b><span>{category}</span></span>
+      {type === 'video' && <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z" fill="currentColor" /></svg></span>}
+    </button>
+  ) : (
+    <div class="blank">
+      <EmptyFrame id={project.id} />
+      <span class="label"><b>{title}</b><span>Placeholder for your {type === 'video' ? 'reel' : 'photo'}</span></span>
+    </div>
+  )}
+</li>
+
+<style>
+  .tile { position: relative; overflow: hidden; background: var(--card); border-radius: var(--radius); }
+  .video { aspect-ratio: 9 / 16; }
+  .photo { aspect-ratio: 4 / 5; }
+  button, .blank { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; text-align: left; background: none; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  img { transition: transform 0.9s var(--ease); }
+  button:hover img { transform: scale(1.03); }
+  button:focus-visible { outline-offset: -6px; outline-width: 3px; }
+  .label { position: absolute; inset: auto 0 0; padding: 3rem 1rem 1rem; display: grid; gap: 0.1rem; font-size: 0.8125rem; line-height: 1.35; color: #b8b8b8; }
+  button .label { background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent); }
+  b { font-size: 0.9375rem; font-weight: 600; color: #fff; }
+</style>

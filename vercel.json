@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "functions": { "api/inquiry.mjs": { "maxDuration": 30 } }
+}

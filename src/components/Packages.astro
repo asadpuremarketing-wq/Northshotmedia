@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { packages, packageFeatures } from '../data/site';
+interface Props {
+  as?: 'h1' | 'h2';
+}
+const { as: Tag = 'h2' } = Astro.props;
+const Sub = Tag === 'h1' ? 'h2' : 'h3';
+---
+<section class:list={['light section', { top: Tag === 'h1' }]} id="packages" aria-labelledby="packages-title">
+  <div class="wrap">
+    <div class="head">
+      <Tag id="packages-title">{Tag === 'h1' ? 'Monthly restaurant video packages' : 'Monthly packages'}</Tag>
+      <p>One shoot a month, edited and ready for your feed. All prices are in Canadian dollars.</p>
+    </div>
+    <ul class="plans">
+      {packages.map((p) => (
+        <li class:list={['plan reveal', { pick: p.recommended }]}>
+          <div class="name"><Sub class="tier">{p.name}</Sub>{p.recommended && <span>Recommended</span>}</div>
+          <p class="price"><strong>${p.price}</strong><span>CAD / month</span></p>
+          <ul>{packageFeatures(p.videos).map((f) => <li><Icon name={f.icon} size={18} />{f.text}</li>)}</ul>
+          <a class:list={['btn', p.recommended ? 'btn-white' : 'btn-black']} href="#contact" data-package={p.id} aria-label={`Get started with ${p.name}`}>Get Started <Icon name="arrow" size={18} /></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .head { display: grid; gap: 0.5rem; margin-bottom: 2.5rem; }
+  .head p { color: var(--muted); }
+  .plans { display: grid; gap: clamp(1rem, 1.6vw, 1.25rem); }
+  .plan { display: flex; flex-direction: column; padding: clamp(1.5rem, 2.4vw, 2.125rem); background: #fff; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); }
+  .pick { background: #000; color: #fff; box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.45); --line: #2e2e2e; }
+  .name { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 1.75rem; }
+  .tier { font-size: 1.1875rem; letter-spacing: -0.01em; }
+  .name span { font-size: 0.8125rem; font-weight: 600; background: #fff; color: #000; padding: 0.3rem 0.7rem; border-radius: 6px; line-height: 1.2; }
+  .price { display: flex; align-items: baseline; gap: 0.5rem; margin: 1.25rem 0 1.75rem; font-size: 0.9375rem; color: #5a5a5a; }
+  .pick .price { color: #b0b0b0; }
+  .price strong { font-family: var(--display); font-size: 3rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: #000; }
+  .pick .price strong { color: #fff; }
+  .plan ul { margin-bottom: 2rem; }
+  .plan ul li { display: flex; gap: 0.8rem; border-top: 1px solid var(--line); padding: 0.85rem 0; font-size: 0.9375rem; line-height: 1.45; }
+  .plan ul :global(svg) { flex: none; margin-top: 0.1rem; }
+  .btn { margin-top: auto; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .plan { transition: transform 0.3s var(--ease); }
+    .plan:hover { transform: translateY(-4px); }
+  }
+  @media (min-width: 56rem) { .plans { grid-template-columns: repeat(3, 1fr); } }
+</style>

@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import ProjectTile from './ProjectTile.astro';
+import { site } from '../data/site';
+interface Props {
+  as?: 'h1' | 'h2';
+  title?: string;
+  /** Show work from this city first. */
+  city?: string;
+  /** Show a short selection with a link to the full portfolio. */
+  limit?: boolean;
+  videosOnly?: boolean;
+}
+const { as: Tag = 'h2', title = Tag === 'h1' ? 'Portfolio' : 'Our work', city, limit, videosOnly } = Astro.props;
+const all = (await getCollection('projects', ({ data }) => data.image || (!city && site.showPortfolioPlaceholders)))
+  .sort((a, b) => (city ? Number(b.data.city === city) - Number(a.data.city === city) : 0) || a.data.order - b.data.order);
+const reels = all.filter((p) => p.data.type === 'video').slice(0, limit ? 5 : undefined);
+const Sub = Tag === 'h1' ? 'h2' : 'h3';
+// Five across when that fills every row, otherwise four.
+const columns = limit || reels.length % 5 === 0 ? 5 : 4;
+const photos = all.filter((p) => !videosOnly && p.data.type === 'photo').slice(0, limit ? 4 : undefined);
+---
+<section class:list={['portfolio wrap', { top: Tag === 'h1' }]} id="portfolio" aria-labelledby="portfolio-title">
+  <div class="head"><Tag id="portfolio-title">{title}</Tag>{limit && <a href="/portfolio/">See the full portfolio <Icon name="arrow" size={16} /></a>}</div>
+  {reels.length > 0 && <ul class="grid" style={`--columns: ${columns}`}>{reels.map((p) => <ProjectTile project={p} />)}</ul>}
+  {photos.length > 0 && (
+    <Fragment>
+      {!limit && <Sub class="sub">Food photography</Sub>}
+      <ul class:list={['grid', 'photos', { lead: photos.length === 7 }]}>{photos.map((p) => <ProjectTile project={p} />)}</ul>
+    </Fragment>
+  )}
+</section>
+
+<dialog data-player aria-labelledby="player-title">
+  <div class="stage" data-stage></div>
+  <div class="bar">
+    <p><b id="player-title" data-player-title></b><span data-player-category></span></p>
+    <div>
+      <button type="button" data-prev>Previous</button>
+      <button type="button" data-next>Next</button>
+      <button type="button" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .portfolio { padding-bottom: var(--section); }
+  .portfolio:not(.top) { padding-top: var(--section); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 2rem; }
+  .head a { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9375rem; font-weight: 500; color: #d0d0d0; text-decoration: none; padding: 0.4rem 0; transition: color 0.2s; }
+  .head a :global(svg) { transition: translate 0.25s var(--ease); }
+  .head a:hover { color: #fff; }
+  .head a:hover :global(svg) { translate: 3px 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(0.75rem, 1.3vw, 1rem); }
+  .sub { margin: var(--section) 0 2rem; }
+  .sub + .photos { margin-top: 0; }
+  /* Seven photos: a double-size first one makes two full rows of five. */
+  .lead > :global(:first-child) { grid-column: span 2; grid-row: span 2; }
+  .photos { margin-top: clamp(0.75rem, 1.3vw, 1rem); }
+  @media (max-width: 47.99rem) {
+    /* An odd number of reels would leave a gap, so the first one takes the full row. */
+    .grid > :global(.video:first-child:nth-last-child(odd)) { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+  }
+  @media (min-width: 48rem) {
+    .grid { grid-template-columns: repeat(var(--columns), 1fr); }
+    .photos { grid-template-columns: repeat(4, 1fr); }
+    .lead { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #000; color: #fff; }
+  dialog[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .stage { display: grid; place-items: center; min-height: 0; padding: 1rem 1rem 0; }
+  .stage :global(video), .stage :global(img) { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+  .stage :global(video) { height: 100%; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding: 1rem var(--gutter); }
+  .bar p { display: grid; line-height: 1.3; }
+  .bar p span { color: var(--muted); font-size: 0.9375rem; }
+  .bar div { display: flex; gap: 1.5rem; }
+  .bar button { background: none; border: 0; padding: 0.7rem 0; font-weight: 600; }
+  .bar button:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+</style>
+
+<script>
+  import { track } from '../scripts/track';
+  const tiles = [...document.querySelectorAll<HTMLButtonElement>('[data-open-project]')];
+  const dialog = document.querySelector<HTMLDialogElement>('[data-player]')!;
+  const $ = (s: string) => dialog.querySelector<HTMLElement>(s)!;
+  const stage = $('[data-stage]');
+  let current = 0;
+
+  function clear() {
+    const v = stage.querySelector('video');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    stage.replaceChildren();
+  }
+  function show(i: number) {
+    current = (i + tiles.length) % tiles.length;
+    const { title = '', category = '', video, image = '', alt = '' } = tiles[current].dataset;
+    clear();
+    $('[data-player-title]').textContent = title;
+    $('[data-player-category]').textContent = category;
+    if (!video) {
+      const img = new Image();
+      img.src = image; img.alt = alt;
+      stage.append(img);
+      return;
+    }
+    const v = document.createElement('video');
+    Object.assign(v, { src: video, poster: image, controls: true, playsInline: true });
+    v.setAttribute('aria-label', alt || title);
+    const info = { video_title: title, video_category: category };
+    const reached = new Set<number>();
+    v.addEventListener('play', () => track('video_start', info), { once: true });
+    v.addEventListener('timeupdate', () => {
+      for (const p of [25, 50, 75]) {
+        if (!reached.has(p) && v.duration && (v.currentTime / v.duration) * 100 >= p) {
+          reached.add(p);
+          track('video_progress', { ...info, video_percent: p });
+        }
+      }
+    });
+    v.addEventListener('ended', () => track('video_complete', info), { once: true });
+    stage.append(v);
+    v.play().catch(() => {});
+  }
+
+  tiles.forEach((t, i) => t.addEventListener('click', () => {
+    document.documentElement.style.overflow = 'hidden';
+    dialog.showModal();
+    show(i);
+  }));
+  $('[data-prev]').hidden = $('[data-next]').hidden = tiles.length < 2;
+  $('[data-prev]').addEventListener('click', () => show(current - 1));
+  $('[data-next]').addEventListener('click', () => show(current + 1));
+  $('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('keydown', (e) => {
+    if ((e.target as Element).tagName === 'VIDEO') return; // the player uses arrows to seek
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+  dialog.addEventListener('close', () => { clear(); document.documentElement.style.overflow = ''; });
+</script>

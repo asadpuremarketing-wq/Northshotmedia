@@ -1,0 +1,84 @@
+---
+import { existsSync } from 'node:fs';
+/** Copy beside three reels until public/media/hero.mp4 exists, then a full-height video background. */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import EmptyFrame from './EmptyFrame.astro';
+import Icon from './Icon.astro';
+import { cities } from '../data/cities';
+import { sister } from '../data/site';
+const hasVideo = existsSync('public/media/hero.mp4');
+const reels = hasVideo ? [] : (await getCollection('projects', (p) => p.data.type === 'video')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+---
+<section class:list={['hero', { film: hasVideo }]} id="home" data-hero>
+  {hasVideo && <video muted loop playsinline preload="none" poster="/media/hero-poster.jpg" data-src="/media/hero.mp4" aria-hidden="true" tabindex="-1"></video>}
+  <div class="inner">
+  <div class="copy">
+    <h1>Content That Makes People Crave Your Food.</h1>
+    <p>Professional restaurant videos, compelling food photography and social media content designed to bring your restaurant to life online.</p>
+    <div class="actions">
+      <a class="btn btn-white" href="#portfolio" data-track="cta_click" data-label="Explore Our Work">Explore Our Work</a>
+      <a class="btn" href="#packages" data-track="cta_click" data-label="View Packages">View Packages <Icon name="arrow" size={18} /></a>
+    </div>
+    <p class="areas"><Icon name="dish" size={16} /> A sister brand of {sister.name}, made for restaurants</p>
+    <p class="areas"><Icon name="pin" size={16} /> Working in {cities.length} cities across Southern Ontario</p>
+  </div>
+  {reels.length > 0 && (
+    <div class="frames" aria-hidden="true">
+      {reels.map(({ id, data }) => (
+        <div class="frame">
+          {data.image ? <Image src={data.image} alt="" widths={[240, 480]} sizes="14rem" loading="eager" /> : <EmptyFrame {id} size={36} />}
+        </div>
+      ))}
+    </div>
+  )}
+  </div>
+  {hasVideo && <button class="motion" type="button" data-motion>Pause video</button>}
+</section>
+
+<style>
+  .hero { position: relative; display: grid; align-items: center; min-height: min(46rem, 100svh); padding-top: 4.5rem; isolation: isolate; overflow: clip; background: radial-gradient(ellipse 60% 75% at 78% 45%, #1d1d1d, transparent); }
+  .film { min-height: 100svh; background: none; }
+  .film::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.45)); }
+  .hero > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .inner { width: 100%; max-width: var(--page); margin-inline: auto; padding: clamp(3rem, 7vw, 5rem) var(--gutter); display: grid; gap: 3.5rem; align-items: center; }
+  .copy { display: grid; justify-items: start; gap: 1.25rem; }
+  .copy > * { animation: enter 0.7s var(--ease) both; }
+  .copy > :nth-child(2) { animation-delay: 0.08s; }
+  .copy > :nth-child(n + 3) { animation-delay: 0.16s; }
+  h1 { font-size: clamp(2.125rem, 4vw, 3.375rem); line-height: 1.1; letter-spacing: -0.03em; max-width: 12em; }
+  p { max-width: 32rem; color: #c4c4c4; font-size: 1.0625rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+  .copy .areas { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; margin-top: 0.75rem; color: var(--muted); }
+  .copy .areas + .areas { margin-top: -0.75rem; }
+  .areas :global(svg) { flex: none; }
+  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.2vw, 1rem); }
+  .frame { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.55); animation: enter 0.9s 0.15s var(--ease) both; }
+  .frame:nth-child(2) { margin-top: 2.25rem; margin-bottom: -2.25rem; animation-delay: 0.27s; }
+  .frame:nth-child(3) { animation-delay: 0.39s; }
+  .frame > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .motion { position: absolute; right: var(--gutter); bottom: 1rem; background: none; border: 0; padding: 0.5rem 0; font-size: 0.875rem; color: #d0d0d0; }
+  @media (max-width: 55.99rem) { .frames { margin-bottom: 2.25rem; max-width: 30rem; } }
+  @media (max-width: 29.99rem) { .actions { width: 100%; } .actions .btn { flex: 1; padding-inline: 0.75rem; } }
+  @media (min-width: 56rem) { .hero:not(.film) .inner { grid-template-columns: 1.05fr 1fr; gap: clamp(2.5rem, 5vw, 5rem); } }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const button = hero.querySelector<HTMLButtonElement>('[data-motion]');
+  const video = hero.querySelector<HTMLVideoElement>(':scope > video');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (video && button) {
+    let wanted = !calm;
+    let visible = true;
+    const apply = () => {
+      button.textContent = wanted ? 'Pause video' : 'Play video';
+      if (wanted && visible) {
+        if (!video.src) video.src = video.dataset.src!;
+        video.play().catch(() => {});
+      } else video.pause();
+    };
+    button.addEventListener('click', () => { wanted = !wanted; apply(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; apply(); }).observe(hero);
+  }
+</script>

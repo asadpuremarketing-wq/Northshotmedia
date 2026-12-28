@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import sandwich from '../../assets/portfolio/chicken-sandwich.jpg';
+import tenders from '../../assets/portfolio/chicken-tenders-with-dips.jpg';
+import glazed from '../../assets/portfolio/glazed-chicken.jpg';
+import cook from '../../assets/portfolio/cook-breading-chicken.jpg';
+import Base from '../../layouts/Base.astro';
+import Portfolio from '../../components/Portfolio.astro';
+import Packages from '../../components/Packages.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import { packages } from '../../data/site';
+import Contact from '../../components/Contact.astro';
+import { cities, cityPath, type City } from '../../data/cities';
+
+export const getStaticPaths = () => cities.map((city) => ({ params: { city: city.slug }, props: { city } }));
+const { city } = Astro.props as { city: City };
+const nearby = city.nearby.map((slug) => {
+  const match = cities.find((c) => c.slug === slug);
+  if (!match) throw new Error(`Unknown nearby city "${slug}" for ${city.name}`);
+  return match;
+});
+// Neighbouring cities in the list get different photos.
+const photos = [
+  { src: sandwich, alt: 'Crispy chicken sandwich with pickles, held in gloved hands' },
+  { src: tenders, alt: 'Golden chicken tenders with two dipping sauces' },
+  { src: glazed, alt: 'Glazed chicken held over a tray of sauce' },
+  { src: cook, alt: 'Cook breading chicken in a restaurant kitchen' },
+];
+const photo = photos[cities.indexOf(city) % photos.length];
+const list = new Intl.ListFormat('en-CA');
+const faq = [
+  { question: `Do you work with restaurants in ${city.name}?`, answer: `Yes. We already work with food businesses in ${city.name}, and we film on location at your restaurant, café or bakery.` },
+  { question: `How much does restaurant video production cost in ${city.name}?`, answer: `Monthly packages are ${list.format(packages.map((p) => `$${p.price} for ${p.videos} videos`))}, in Canadian dollars. Each includes one on-location shoot and professional editing.` },
+  { question: `Do you also film near ${city.name}?`, answer: `Yes. We also work in ${list.format(nearby.map((c) => c.name))}.` },
+];
+// Work from this city comes first. The heading names the city only when it can fill the row.
+const real = (await getCollection('projects')).filter((p) => p.data.image);
+const local = real.filter((p) => p.data.type === 'video' && p.data.city === city.slug).length >= 5;
+---
+<Base title={`Restaurant Video Production in ${city.name}, ON | Northshot Media`} description={`${city.intro} Monthly packages from $500 CAD.`}
+  crumbs={[{ name: 'Service Areas', path: '/service-areas/' }, { name: city.name, path: cityPath(city.slug) }]} service city={city.name} faq={faq}>
+  <section class="wrap top intro">
+    <div>
+    <nav aria-label="Breadcrumb"><a href="/service-areas/">Service areas</a> <span aria-hidden="true">/</span> {city.name}</nav>
+    <h1>Restaurant video production in {city.name}</h1>
+    <p>{city.intro}</p>
+    <div class="actions">
+      <a class="btn btn-white" href="#contact" data-track="cta_click" data-label={`Book a shoot: ${city.name}`}>Book a shoot</a>
+      <a class="btn" href="#packages" data-track="cta_click" data-label="View Packages">View Packages <Icon name="arrow" size={18} /></a>
+    </div>
+    </div>
+    <div class="photo"><Image src={photo.src} alt={photo.alt} widths={[400, 800]} sizes="(min-width: 56rem) 24rem, 100vw" loading="eager" /></div>
+  </section>
+
+  <section class="wrap section about">
+    <div><h2>Dining in {city.name}</h2><p>{city.about}</p><p>We already work with food businesses in {city.name}.</p></div>
+    <div><h3>Areas we cover</h3><ul>{city.places.map((p) => <li><Icon name="pin" size={16} />{p}</li>)}</ul></div>
+  </section>
+
+  <section class="wrap ideas">
+    <h2>What to film in {city.name}</h2>
+    <ul>{city.ideas.map((i) => <li class="reveal"><h3>{i.title}</h3><p>{i.text}</p></li>)}</ul>
+  </section>
+
+  {real.length > 0 && <Portfolio city={city.slug} title={local ? `Filmed in ${city.name}` : 'Our work'} limit />}
+  <Testimonials city={city.slug} />
+  <Packages />
+  <div class="faq-gap"><Faq items={faq} title={`Filming in ${city.name}: common questions`} /></div>
+  <Contact place={city.name} />
+
+  <section class="wrap near">
+    <h2>We also film nearby</h2>
+    <ul>{nearby.map((c) => <li><a href={cityPath(c.slug)}>{c.name}</a></li>)}<li><a href="/service-areas/">All service areas</a></li></ul>
+  </section>
+</Base>
+
+<style>
+  p { color: #c8c8c8; }
+  .intro { padding-bottom: 0; display: grid; gap: 2.5rem; align-items: center; }
+  .photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  @media (min-width: 56rem) { .intro { grid-template-columns: 1fr 24rem; gap: 4rem; } .photo :global(img) { aspect-ratio: 4 / 5; } }
+  .intro nav { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem; }
+  .intro p { max-width: 38rem; margin: 1rem 0 1.75rem; font-size: 1.0625rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .about { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); }
+  .about p { margin-top: 0.9rem; max-width: 42rem; }
+  .about h3 { font-size: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
+  .about li { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; color: #d0d0d0; }
+  .ideas ul { display: grid; gap: 1rem; margin-top: 1.75rem; }
+  .ideas li { background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); padding: 1.5rem; }
+  .ideas h3 { font-size: 1.125rem; margin-bottom: 0.4rem; }
+  .faq-gap { padding-top: var(--section); }
+  .near { padding-block: 3rem; }
+  .near h2 { font-size: 1.125rem; }
+  .near ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.5rem; }
+  .near a { display: block; padding: 0.4rem 0; color: #d0d0d0; text-underline-offset: 0.25em; }
+  @media (min-width: 48rem) { .about { grid-template-columns: 2fr 1fr; } .ideas ul { grid-template-columns: repeat(3, 1fr); } }
+</style>

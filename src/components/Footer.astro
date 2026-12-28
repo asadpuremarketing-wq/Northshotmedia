@@ -1,0 +1,39 @@
+---
+import Logo from './Logo.astro';
+import { cityPath, regions } from '../data/cities';
+import { nav } from '../data/nav';
+import { sister, site } from '../data/site';
+---
+<footer>
+  <div class="wrap">
+    <div class="columns">
+      <div class="brand">
+        <Logo />
+        <p>Video and photo content made only for restaurants, cafés, bakeries and food businesses.</p>
+        <p>A sister brand of {sister.url ? <a class="inline" href={sister.url} rel="noopener">{sister.name}</a> : sister.name}.</p>
+        {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`} data-track="call_click" data-label="Footer">{site.phone}</a>}
+        {site.socialLinks.length > 0 && <ul>{site.socialLinks.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>}
+      </div>
+      <nav aria-label="Footer"><h3>Explore</h3><ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
+      {regions.map((r) => <div><h3>{r.name}</h3><ul>{r.cities.map((c) => <li><a href={cityPath(c.slug)}>{c.name}</a></li>)}</ul></div>)}
+    </div>
+    <p class="legal">© {new Date().getFullYear()} {site.name}. Serving {site.serviceArea}.</p>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); }
+  .columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.25rem 1.5rem; padding-block: 3rem; }
+  .brand { grid-column: 1 / -1; }
+  .brand > :global(svg) { width: 9.5rem; }
+  .brand p { margin-top: 1rem; max-width: 19rem; font-size: 0.9375rem; color: var(--muted); }
+  h3 { font: 600 0.875rem/1.4 var(--text); letter-spacing: 0; margin-bottom: 0.6rem; }
+  a { display: block; padding: 0.3rem 0; font-size: 0.9375rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  a.inline { display: inline; padding: 0; text-decoration: underline; }
+  a:hover { color: #fff; }
+  .legal { border-top: 1px solid var(--line); padding-block: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+  @media (min-width: 64rem) {
+    .columns { grid-template-columns: 1.9fr repeat(5, 1fr); }
+    .brand { grid-column: auto; }
+  }
+</style>

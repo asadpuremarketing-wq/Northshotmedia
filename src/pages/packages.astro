@@ -1,0 +1,18 @@
+---
+import { faqs } from '../data/site';
+import Base from '../layouts/Base.astro';
+import Packages from '../components/Packages.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import ContentTypes from '../components/ContentTypes.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+---
+<Base title="Restaurant Video Packages & Pricing | Northshot Media"
+  description="Three monthly restaurant video packages: 7 videos for $500, 10 for $649 or 15 for $999 CAD. Each includes one on-location shoot and professional editing."
+  crumbs={[{ name: 'Packages', path: '/packages/' }]} service faq={faqs}>
+  <Packages as="h1" />
+  <HowItWorks />
+  <ContentTypes />
+  <Faq />
+  <Contact />
+</Base>

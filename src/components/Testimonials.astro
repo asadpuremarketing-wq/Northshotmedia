@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { cities } from '../data/cities';
+import { googleReviews as g, testimonials } from '../data/reviews';
+interface Props {
+  city?: string;
+  /** Show only reviews posted on Google, or only the ones sent to us. Leave out to show both together. */
+  source?: 'google' | 'direct';
+}
+const { city, source } = Astro.props;
+const titleId = `reviews-title-${source ?? 'all'}`;
+const sorted = testimonials
+  .filter((t) => !source || !!t.google === (source === 'google')).sort((a, b) => (city ? Number(b.city === city) - Number(a.city === city) : 0));
+const shown = (city ? sorted.slice(0, 3) : sorted.slice(0, 6));
+const hasGoogle = source !== 'direct' && g.url && g.rating && g.count;
+const videos = source === 'google' ? [] : await Promise.all(
+  (await getCollection('projects', ({ data }) => data.type === 'testimonial' && data.image && (!city || data.city === city)))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async ({ data }) => ({ ...data, image: data.image!, poster: (await getImage({ src: data.image!, width: 1600, format: 'webp' })).src })),
+);
+// More than three become a carousel.
+const carousel = shown.length > 3;
+// Example cards appear only in the local preview, never on the live site.
+const example = import.meta.env.DEV && !shown.length && !videos.length;
+const cityName = (slug?: string) => cities.find((c) => c.slug === slug)?.name;
+---
+{(shown.length > 0 || videos.length > 0 || hasGoogle || example) && (
+  <section class="wrap reviews" aria-labelledby={titleId}>
+    <div class="head">
+      <h2 id={titleId}>{source === 'google' ? 'Google reviews' : 'What clients say'}</h2>
+      {hasGoogle && (
+        <a href={g.url!} rel="noopener" target="_blank" data-track="cta_click" data-label="Google reviews"><Icon name="star" size={16} class="solid" />{g.rating} from {g.count} Google reviews</a>
+      )}
+    </div>
+    {videos.map((v) => (
+      <div class="film reveal">
+        <button type="button" data-open-project data-title={v.title} data-category={[v.category, cityName(v.city)].filter(Boolean).join(', ')} data-alt={v.alt}
+          data-video={`/media/${v.video}.mp4`} data-image={v.poster} aria-label={`Play video testimonial: ${v.title}`}>
+          <Image src={v.image} alt="" widths={[480, 800, 1200, 1600]} sizes="(min-width: 56rem) 45rem, 100vw" loading="lazy" />
+          <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z" fill="currentColor" /></svg></span>
+        </button>
+        <div>
+          <h3>{v.title}</h3>
+          {v.city && <p class="place"><Icon name="pin" size={16} />{cityName(v.city)}</p>}
+          <p>Hear from {v.title} in their own words.</p>
+        </div>
+      </div>
+    ))}
+    {source !== 'direct' && shown.some((t) => t.google) && g.note && <p class="note">{g.note}</p>}
+    {(shown.length > 0 || example) && <ul class:list={{ track: carousel, reveal: carousel }} data-track-list={carousel || undefined} tabindex={carousel ? 0 : undefined} aria-label={carousel ? 'Reviews, scroll sideways for more' : undefined}>
+      {shown.map((t) => (
+        <li class:list={{ reveal: !carousel }}>
+          {t.rating && <p class="stars" role="img" aria-label={`${t.rating} out of 5 stars`}>{Array.from({ length: t.rating }, () => <Icon name="star" size={16} class="solid" />)}</p>}
+          <blockquote>{t.quote}</blockquote>
+          {carousel && <button class="more" type="button" aria-expanded="false" data-more hidden>Read more</button>}
+          <div class="who"><span class="initial" aria-hidden="true">{t.name[0]}</span><p><b>{t.name}</b>{[t.role, t.business, cityName(t.city)].filter(Boolean).join(', ')}{t.google && source !== 'google' && <span>Posted on Google</span>}</p></div>
+        </li>
+      ))}
+      {example && [1, 2, 3].map(() => (
+        <li class="reveal example">
+          <blockquote>Placeholder: {source === 'google' ? 'a review from your Google profile goes here' : 'your client’s own words go here'}.</blockquote>
+          <p class="who"><b>Client name</b>Owner, Restaurant, City<span>Only visible in your local preview</span></p>
+        </li>
+      ))}
+    </ul>}
+    {carousel && (
+      <div class="controls" data-controls hidden>
+        <button type="button" data-step="-1" aria-label="Previous reviews"><Icon name="arrow" class="back" /></button>
+        <button type="button" data-step="1" aria-label="Next reviews"><Icon name="arrow" /></button>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .reviews { padding-bottom: var(--section); }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.5rem; }
+  .film { display: grid; align-items: center; background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .film:not(:last-child) { margin-bottom: 2.5rem; }
+  .film button { position: relative; aspect-ratio: 16 / 9; width: 100%; border: 0; padding: 0; background: none; overflow: hidden; }
+  .film button:focus-visible { outline-offset: -6px; outline-width: 3px; }
+  .film :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+  .film button:hover :global(img) { transform: scale(1.02); }
+  .film > div { padding: clamp(1.4rem, 3vw, 2.5rem); }
+  .film h3 { font-size: 1.5rem; }
+  .film p { margin-top: 0.75rem; color: #c4c4c4; }
+  .film .place { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.9375rem; color: var(--muted); }
+  .note { margin: -1rem 0 1.5rem; font-size: 0.9375rem; color: #b8b8b8; }
+  .head a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; font-size: 0.9375rem; text-underline-offset: 0.25em; }
+  ul { display: grid; gap: 0.75rem; }
+  li { display: flex; flex-direction: column; padding: clamp(1.4rem, 2vw, 1.75rem); background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); }
+  .example { background: none; box-shadow: none; border: 1px dashed #555; }
+  .stars { display: flex; gap: 0.2rem; margin-bottom: 0.9rem; }
+  .reviews :global(.solid) { fill: currentColor; }
+  blockquote { white-space: pre-line; margin-bottom: 1.5rem; }
+  .who { margin-top: auto; font-size: 0.875rem; line-height: 1.4; color: #b8b8b8; }
+  div.who { display: flex; align-items: center; gap: 0.75rem; }
+  .initial { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #2a2a2a; color: #fff; font: 600 1rem/1 var(--display); }
+  b, .who p span, p.who span { display: block; }
+  b { color: #fff; font-weight: 600; font-size: 0.9375rem; }
+  .who p span, p.who span { margin-top: 0.1rem; }
+  .track { --gap: 0.75rem; --show: 1; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--show) - 1) * var(--gap)) / var(--show)); gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .track li { scroll-snap-align: start; }
+  .track blockquote:not([data-full]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+  .track blockquote:has(+ .more:not([hidden])) { margin-bottom: 0.25rem; }
+  .more { align-self: start; background: none; border: 0; padding: 0.5rem 0; margin-bottom: 1rem; font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
+  .controls { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+  .controls[hidden] { display: none; }
+  .controls button { display: grid; place-items: center; width: 2.875rem; height: 2.875rem; background: none; border: 1px solid var(--field); border-radius: 50%; transition: background-color 0.2s, color 0.2s, opacity 0.2s; }
+  .controls button:not(:disabled):hover { background: #fff; color: #000; }
+  .controls button:disabled { opacity: 0.35; cursor: default; }
+  .controls :global(.back) { rotate: 180deg; }
+  @media (min-width: 40rem) { .track { --show: 2; } }
+  @media (min-width: 56rem) {
+    .track { --show: 3; }
+    .film { grid-template-columns: 5fr 3fr; }
+    ul:not(.track) { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-track-list]').forEach((track) => {
+    const section = track.closest('section')!;
+    const controls = section.querySelector<HTMLElement>('[data-controls]')!;
+    const [back, next] = controls.querySelectorAll('button');
+    const step = () => (track.children[1] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const update = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      controls.hidden = end < 2;
+      back.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollLeft > end - 2;
+    };
+    controls.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest('button');
+      if (button) track.scrollBy({ left: Number(button.dataset.step) * step(), behavior: smooth ? 'smooth' : 'auto' });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+
+    // "Read more" appears only on reviews that are too long for the card.
+    const measure = () => {
+      track.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((more) => {
+        const quote = more.previousElementSibling as HTMLElement;
+        if (!quote.hasAttribute('data-full')) more.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+      });
+      update();
+    };
+    track.addEventListener('click', (e) => {
+      const more = (e.target as Element).closest<HTMLButtonElement>('[data-more]');
+      if (!more) return;
+      const open = more.previousElementSibling!.toggleAttribute('data-full');
+      more.textContent = open ? 'Show less' : 'Read more';
+      more.setAttribute('aria-expanded', String(open));
+    });
+    new ResizeObserver(measure).observe(track);
+    document.fonts.ready.then(measure);
+  });
+</script>

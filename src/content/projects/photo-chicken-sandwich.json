@@ -1,0 +1,8 @@
+{
+  "title": "Chicken sandwich",
+  "category": "Food photography",
+  "type": "photo",
+  "order": 2,
+  "image": "../../assets/portfolio/chicken-sandwich.jpg",
+  "alt": "Gloved hands holding a crispy chicken sandwich with pickles"
+}

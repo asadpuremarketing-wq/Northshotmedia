@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import AreaList from '../components/AreaList.astro';
+---
+<Base title="Book a Restaurant Content Shoot | Northshot Media"
+  description="Tell us about your restaurant, choose a monthly video package and suggest a date for your on-location shoot."
+  crumbs={[{ name: 'Contact', path: '/contact/' }]}>
+  <Contact as="h1" />
+  <AreaList />
+</Base>

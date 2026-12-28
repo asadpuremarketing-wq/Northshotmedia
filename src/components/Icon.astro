@@ -1,0 +1,10 @@
+---
+/** Icons used on the site, by the names data files refer to. */
+import { ArrowRight, Calendar, Camera, ChefHat, Clapperboard, CookingPot, Leaf, MapPin, Package, Phone, Smartphone, Star, Store, Tag, TrendingUp, Utensils, Video } from '@lucide/astro';
+const icons = { arrow: ArrowRight, calendar: Calendar, camera: Camera, chef: ChefHat, film: Clapperboard, pot: CookingPot, leaf: Leaf, pin: MapPin, call: Phone, package: Package, phone: Smartphone, star: Star, store: Store, tag: Tag, trend: TrendingUp, dish: Utensils, video: Video };
+interface Props { name: string; size?: number; class?: string }
+const { name, size = 20, class: className } = Astro.props;
+const Svg = icons[name as keyof typeof icons];
+if (!Svg) throw new Error(`Unknown icon "${name}"`);
+---
+<Svg size={size} stroke-width={1.75} class={className} aria-hidden="true" />

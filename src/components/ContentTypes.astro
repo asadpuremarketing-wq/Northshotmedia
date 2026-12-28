@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { contentTypes } from '../data/site';
+---
+<section class="section" aria-labelledby="content-title">
+  <div class="wrap">
+    <h2 id="content-title">Content we create</h2>
+    <ul>{contentTypes.map((c) => <li class="reveal"><span class="chip"><Icon name={c.icon} /></span>{c.text}</li>)}</ul>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; gap: 1rem 1.5rem; margin-top: 2.25rem; }
+  li { display: flex; align-items: center; gap: 0.9rem; line-height: 1.35; }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; } }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, 1fr); } }
+</style>

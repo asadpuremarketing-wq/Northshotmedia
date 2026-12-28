@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import kitchen from '../assets/portfolio/chef-plating-chicken.jpg';
+import Icon from './Icon.astro';
+import { packages, site } from '../data/site';
+interface Props {
+  as?: 'h1' | 'h2';
+  /** City named in the introduction. */
+  place?: string;
+}
+const { as: Tag = 'h2', place } = Astro.props;
+---
+<section class:list={['section contact', { top: Tag === 'h1' }]} id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="intro">
+      <Tag id="contact-title">Book your shoot</Tag>
+      <p>Tell us about your restaurant and the package you’re interested in. We film on location in {place ?? site.serviceArea}.</p>
+      {site.phone && <a class="btn call" href={`tel:${site.phone.replace(/[^+\d]/g, '')}`} data-track="call_click" data-label="Contact"><Icon name="call" size={18} />Call {site.phone}</a>}
+      {!site.phone && import.meta.env.DEV && <p class="todo">Your call button goes here once your phone number is added. Only visible in your local preview.</p>}
+      <div class="photo"><Image src={kitchen} alt="Chef plating chicken bites in a restaurant kitchen" widths={[420, 840]} sizes="26rem" loading="lazy" /></div>
+    </div>
+
+    <form method="post" action="/api/inquiry" data-form>
+      <input type="hidden" name="sent_from_page" value={Astro.url.pathname} />
+      <div class="trap" aria-hidden="true"><label>Leave this empty <input name="botcheck" tabindex="-1" autocomplete="off" /></label></div>
+
+      <fieldset>
+        <legend>Interested package</legend>
+        <div class="choices">
+          {packages.map((p) => (
+            <label><input type="radio" name="package" value={p.name} data-id={p.id} required /><span><b>{p.name}</b>${p.price} CAD / month</span></label>
+          ))}
+          <label><input type="radio" name="package" value="Not sure yet" data-id="undecided" /><span><b>Not sure yet</b>Help me choose</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field">Restaurant name<input name="restaurant_name" autocomplete="organization" required maxlength="120" /></label>
+      <label class="field">Contact name<input name="contact_name" autocomplete="name" required maxlength="120" /></label>
+      <label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
+      <label class="field"><span>Phone number <i>(optional)</i></span><input name="phone" type="tel" autocomplete="tel" maxlength="40" /></label>
+      <label class="field">Restaurant location<input name="restaurant_location" autocomplete="street-address" required maxlength="200" /></label>
+      <label class="field"><span>Instagram profile <i>(optional)</i></span><input name="instagram" autocapitalize="none" spellcheck="false" maxlength="200" /></label>
+      <label class="field wide">Preferred shoot date<input name="preferred_date" type="date" required /></label>
+      <label class="field wide"><span>Additional information <i>(optional)</i></span><textarea name="additional_information" rows="4" maxlength="3000"></textarea></label>
+
+      <div class="wide end">
+        <button class="btn btn-white" type="submit">Send inquiry</button>
+        <p role="status" data-status></p>
+      </div>
+    </form>
+    <div class="done" data-done tabindex="-1" hidden>
+      <h3>Inquiry sent</h3>
+      <p>Thank you. We have your details and will reply by email.</p>
+      <p data-confirmed hidden>We’ve sent a confirmation to <b data-sent-to></b>. If you don’t see it, check your spam folder.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .photo { display: none; }
+  .photo :global(img) { width: 100%; max-width: 26rem; height: auto; border-radius: var(--radius); }
+  .call { margin-top: 1.5rem; }
+  .intro .todo { border: 1px dashed #555; border-radius: var(--radius-s); padding: 0.9rem 1rem; font-size: 0.875rem; }
+  .contact { background: var(--panel); }
+  .wrap { display: grid; gap: 3rem clamp(2rem, 5vw, 6rem); }
+  .intro p { margin-top: 0.75rem; max-width: 24rem; color: #c4c4c4; }
+  form { display: grid; gap: 1.25rem; }
+  form, .done { background: var(--card); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.25rem); box-shadow: inset 0 0 0 1px var(--line); }
+  form[hidden] { display: none; }
+  .trap { position: absolute; left: -999rem; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; font-size: 0.9375rem; font-weight: 500; margin-bottom: 0.5rem; }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .choices label { position: relative; cursor: pointer; }
+  .choices input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .choices span { display: block; height: 100%; padding: 0.9rem 1rem; border: 1px solid var(--field); border-radius: var(--radius-s); font-size: 0.8125rem; line-height: 1.45; color: #c4c4c4; transition: background-color 0.2s, color 0.2s; }
+  .choices b { display: block; font-size: 0.9375rem; font-weight: 600; color: #fff; }
+  .choices label:hover span { border-color: #fff; }
+  .choices input:checked + span { background: #fff; border-color: #fff; color: #3a3a3a; }
+  .choices input:checked + span b { color: #000; }
+  .choices input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+  .field { display: grid; gap: 0.4rem; align-content: start; font-size: 0.9375rem; font-weight: 500; min-width: 0; }
+  .field i { font-style: normal; font-weight: 400; color: var(--muted); }
+  .field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.6rem 0.9rem; background: #000; border: 1px solid var(--field); border-radius: var(--radius-s); transition: border-color 0.2s, box-shadow 0.2s; font-size: 1rem; font-weight: 400; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 1px #fff; }
+  .end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .end p { flex: 1 1 16rem; }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  .done:focus { outline: none; }
+  .done p + p { margin-top: 0.75rem; }
+  .done h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  @media (min-width: 40rem) {
+    form { grid-template-columns: 1fr 1fr; }
+    fieldset, .wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 70rem) {
+    .wrap { grid-template-columns: 2fr 3fr; }
+    .photo { display: block; margin-top: 2.25rem; }
+  }
+</style>
+
+<script>
+  import { track } from '../scripts/track';
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const radios = [...form.querySelectorAll<HTMLInputElement>('[name=package]')];
+  const selected = (r: HTMLInputElement, source: string) => track('select_package', { package: r.dataset.id!, source });
+
+  const today = new Date();
+  form.querySelector<HTMLInputElement>('[type=date]')!.min =
+    [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
+  // "Get Started" fills in the matching package.
+  document.querySelectorAll<HTMLElement>('[data-package]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const radio = radios.find((r) => r.dataset.id === a.dataset.package);
+      if (radio) { radio.checked = true; selected(radio, 'packages'); }
+    }),
+  );
+  radios.forEach((r) => r.addEventListener('change', () => selected(r, 'form')));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (data.botcheck) return;
+    submit.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const answer = await res.json().catch(() => null);
+      if (!res.ok || !answer?.ok) throw new Error('Not sent');
+      if (answer?.confirmed) {
+        done.querySelector('[data-sent-to]')!.textContent = String(data.email);
+        done.querySelector<HTMLElement>('[data-confirmed]')!.hidden = false;
+      }
+      track('generate_lead', { package: radios.find((r) => r.checked)?.dataset.id ?? '' });
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    } catch {
+      status.textContent = 'Your inquiry didn’t send. Check your connection and try again. Your answers are still here.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
