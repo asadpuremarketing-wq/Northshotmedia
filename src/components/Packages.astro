@@ -18,7 +18,7 @@ const Sub = Tag === 'h1' ? 'h2' : 'h3';
         <li class:list={['plan reveal', { pick: p.recommended }]}>
           <div class="name"><Sub class="tier">{p.name}</Sub>{p.recommended && <span>Recommended</span>}</div>
           <p class="price"><strong>${p.price}</strong><span>CAD / month</span></p>
-          <ul>{packageFeatures(p.videos).map((f) => <li><Icon name={f.icon} size={18} />{f.text}</li>)}</ul>
+          <ul>{packageFeatures(p).map((f) => <li><Icon name={f.icon} size={18} />{f.text}</li>)}</ul>
           <a class:list={['btn', p.recommended ? 'btn-white' : 'btn-black']} href="#contact" data-package={p.id} aria-label={`Get started with ${p.name}`}>Get Started <Icon name="arrow" size={18} /></a>
         </li>
       ))}

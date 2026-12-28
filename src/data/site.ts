@@ -38,22 +38,23 @@ export const sister = {
 };
 
 export const packages = [
-  { id: 'essential', name: 'Essential', price: 500, videos: 7, recommended: false },
-  { id: 'growth', name: 'Growth', price: 649, videos: 10, recommended: true },
-  { id: 'premium', name: 'Premium', price: 999, videos: 15, recommended: false },
+  { id: 'essential', name: 'Essential', price: 500, videos: 7, revisions: 1, recommended: false },
+  { id: 'growth', name: 'Growth', price: 649, videos: 10, revisions: 2, recommended: true },
+  { id: 'premium', name: 'Premium', price: 999, videos: 15, revisions: 2, recommended: false },
 ];
 
-export const packageFeatures = (videos: number) => [
+export const packageFeatures = ({ videos, revisions }: { videos: number; revisions: number }) => [
   { icon: 'film', text: `${videos} professionally edited short-form videos` },
   { icon: 'camera', text: '1 on-location content shoot' },
   { icon: 'phone', text: 'Vertical videos optimized for Instagram and Facebook' },
+  { icon: 'edit', text: `${revisions} ${revisions === 1 ? 'revision' : 'revisions'} for the full set of videos` },
 ];
 
 export const steps = [
   { icon: 'package', title: 'Choose your package', text: 'Select the content package that suits your restaurant.' },
-  { icon: 'calendar', title: 'Schedule your shoot', text: 'Our team visits your restaurant.' },
+  { icon: 'calendar', title: 'Schedule your shoot', text: 'Our team visits your restaurant for about 2 to 4 hours.' },
   { icon: 'film', title: 'We create your content', text: 'We film and professionally edit your videos.' },
-  { icon: 'phone', title: 'Get ready to post', text: 'Receive platform-ready content for your social media channels.' },
+  { icon: 'phone', title: 'Get ready to post', text: 'Receive platform-ready videos within 1 week of your shoot.' },
 ];
 
 export const contentTypes = [
@@ -76,10 +77,10 @@ export const faqPending = 'Ask us in your inquiry and we’ll confirm the detail
 export interface Question { question: string; answer: string | null }
 
 export const faqs: Question[] = [
-  { question: 'How long does a shoot take?', answer: null },
-  { question: 'When will I receive my videos?', answer: null },
-  { question: 'Who owns the content?', answer: null },
-  { question: 'Can I request revisions?', answer: null },
+  { question: 'How long does a shoot take?', answer: 'A shoot takes about 2 to 4 hours at your restaurant.' },
+  { question: 'When will I receive my videos?', answer: 'Within 1 week of your shoot.' },
+  { question: 'Who owns the content?', answer: 'You do. The restaurant owns the content we make for it.' },
+  { question: 'Can I request revisions?', answer: 'Yes. Essential includes 1 revision, and Growth and Premium include 2 revisions each. A revision covers the month’s full set of videos, not each video separately.' },
   {
     question: 'What’s included in a monthly package?',
     answer:

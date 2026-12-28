@@ -50,6 +50,6 @@ Use the same name, website and contact details everywhere.
 
 You already have clients in every city. Proof from them is worth more than extra text.
 
-- [ ] Confirm the city for Kuku’s Chicken, Boccaccio and Icey Bubbles. Tag each project with its city. It then appears on that city's page as "Filmed in …".
+- [ ] Tag each project with its city. It then appears on that city's page as "Filmed in …".
 - [ ] Tag each testimonial with its city.
 - [ ] Ask clients to link to you from their website or tag you in posts.

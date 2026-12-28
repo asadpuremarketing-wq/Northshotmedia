@@ -1,7 +1,7 @@
 ---
 /** Icons used on the site, by the names data files refer to. */
-import { ArrowRight, Calendar, Camera, ChefHat, Clapperboard, CookingPot, Croissant, CupSoda, Leaf, MapPin, Package, Phone, Smartphone, Star, Store, Tag, TrendingUp, Utensils, Video } from '@lucide/astro';
-const icons = { arrow: ArrowRight, calendar: Calendar, camera: Camera, chef: ChefHat, film: Clapperboard, pot: CookingPot, leaf: Leaf, pin: MapPin, call: Phone, package: Package, phone: Smartphone, star: Star, store: Store, tag: Tag, trend: TrendingUp, dish: Utensils, bread: Croissant, cup: CupSoda, video: Video };
+import { ArrowRight, Calendar, Camera, ChefHat, Clapperboard, CookingPot, Croissant, CupSoda, Leaf, MapPin, Package, Pencil, Phone, Smartphone, Star, Store, Tag, TrendingUp, Utensils, Video } from '@lucide/astro';
+const icons = { arrow: ArrowRight, calendar: Calendar, camera: Camera, chef: ChefHat, film: Clapperboard, pot: CookingPot, leaf: Leaf, pin: MapPin, call: Phone, package: Package, edit: Pencil, phone: Smartphone, star: Star, store: Store, tag: Tag, trend: TrendingUp, dish: Utensils, bread: Croissant, cup: CupSoda, video: Video };
 interface Props { name: string; size?: number; class?: string }
 const { name, size = 20, class: className } = Astro.props;
 const Svg = icons[name as keyof typeof icons];

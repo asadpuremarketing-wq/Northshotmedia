@@ -37,7 +37,7 @@ const graph = [
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: 'Monthly packages',
       itemListElement: packages.map((p) => ({
-        '@type': 'Offer', name: p.name, description: packageFeatures(p.videos).map((f) => f.text).join('. '), url: abs('/packages/'),
+        '@type': 'Offer', name: p.name, description: packageFeatures(p).map((f) => f.text).join('. '), url: abs('/packages/'),
         priceSpecification: { '@type': 'UnitPriceSpecification', price: p.price, priceCurrency: 'CAD', unitCode: 'MON' },
       })),
     },
