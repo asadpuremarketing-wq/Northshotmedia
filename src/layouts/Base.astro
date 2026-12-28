@@ -28,6 +28,7 @@ const image = new URL(share?.src ?? '/og.png', Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {(noindex || !import.meta.env.PUBLIC_SITE_URL) && <meta name="robots" content="noindex" />}
+    <meta name="google-site-verification" content="8hKaL-9I67UwfnspbacJuKr1FbKj3YNiBvoNH16w8q0" />
     <link rel="canonical" href={url} />
     {[display, text].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
