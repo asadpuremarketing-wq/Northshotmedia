@@ -1,28 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import { cities } from '../data/cities';
 import { packages, packageFeatures, site, type Question } from '../data/site';
 
-export interface Props { crumbs?: { name: string; path: string }[]; service?: boolean; faq?: Question[]; city?: string }
-const { crumbs = [], service, faq, city } = Astro.props;
+export interface Props { crumbs?: { name: string; path: string }[]; service?: boolean; faq?: Question[]; city?: string;
+  /** What the service is called on this page. */
+  serviceName?: string;
+  /** Videos that can be watched on this page. */
+  videos?: CollectionEntry<'projects'>[] }
+const { crumbs = [], service, faq, city, serviceName, videos = [] } = Astro.props;
 const abs = (p: string) => new URL(p, Astro.site).href;
 const profiles = [site.googleProfileUrl, ...site.socialLinks.map((s) => s.url)].filter(Boolean);
 const org = abs('/#organization');
 const place = (name: string) => ({ '@type': 'City', name: `${name}, Ontario` });
 const areaServed = cities.map((c) => place(c.name));
-const onPortfolio = Astro.url.pathname.startsWith('/portfolio');
-const videos = onPortfolio
-  ? (await getCollection('projects')).filter(({ data: d }) => d.video && d.image && d.published && d.description)
-  : [];
+const phone = site.phone && `+1-${site.phone}`;
 
 const graph = [
   {
     // Google asks for a location on local businesses, so the more specific type waits for one.
-    '@type': site.baseCity ? 'ProfessionalService' : 'Organization', '@id': org, name: site.name, url: abs('/'), logo: abs('/og.png'),
+    '@type': site.baseCity ? 'ProfessionalService' : 'Organization', '@id': org, name: site.name, url: abs('/'), logo: abs('/apple-touch-icon.png'), knowsAbout: ['Restaurant video production', 'Food photography', 'Short-form vertical video'],
     description: site.description, areaServed,
     ...(site.baseCity && { image: abs('/og.png'), priceRange: '$500-$999 CAD per month', address: { '@type': 'PostalAddress', addressLocality: site.baseCity, addressRegion: 'ON', addressCountry: 'CA' } }),
-    ...(site.phone && { telephone: site.phone }),
+    ...(site.phone && { telephone: phone, contactPoint: { '@type': 'ContactPoint', telephone: phone, contactType: 'sales', areaServed: 'CA', availableLanguage: 'English' } }),
     ...(profiles.length && { sameAs: profiles }),
   },
   { '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: site.name, publisher: { '@id': org }, inLanguage: 'en-CA' },
@@ -31,7 +32,7 @@ const graph = [
     itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
   },
   service && {
-    '@type': 'Service', name: city ? `Restaurant video production in ${city}` : 'Restaurant content production',
+    '@type': 'Service', name: city ? `Restaurant video production in ${city}` : serviceName ?? 'Restaurant content production',
     serviceType: 'Food video and photo production', provider: { '@id': org }, areaServed: city ? place(city) : areaServed, url: abs(Astro.url.pathname),
     hasOfferCatalog: {
       '@type': 'OfferCatalog', name: 'Monthly packages',
@@ -46,7 +47,7 @@ const graph = [
     mainEntity: faq.filter((f) => f.answer).map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
   },
   ...(await Promise.all(videos.map(async ({ data: d }) => ({
-    '@type': 'VideoObject', name: d.title, description: d.description, uploadDate: d.published,
+    '@type': 'VideoObject', name: `${d.title}: ${d.category}`, description: d.description, duration: `PT${Math.round(d.seconds!)}S`, uploadDate: d.published,
     thumbnailUrl: abs((await getImage({ src: d.image!, width: 720, format: 'jpeg' })).src),
     contentUrl: abs(`/media/${d.video}.mp4`), publisher: { '@id': org },
   })))),

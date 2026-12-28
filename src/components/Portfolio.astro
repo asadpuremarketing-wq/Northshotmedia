@@ -11,18 +11,20 @@ interface Props {
   /** Show a short selection with a link to the full portfolio. */
   limit?: boolean;
   videosOnly?: boolean;
+  /** Show exactly these projects, in this order, with a link to the full portfolio. */
+  ids?: string[];
 }
-const { as: Tag = 'h2', title = Tag === 'h1' ? 'Portfolio' : 'Our work', city, limit, videosOnly } = Astro.props;
-const all = (await getCollection('projects', ({ data }) => data.image || (!city && site.showPortfolioPlaceholders)))
-  .sort((a, b) => (city ? Number(b.data.city === city) - Number(a.data.city === city) : 0) || a.data.order - b.data.order);
+const { as: Tag = 'h2', title = Tag === 'h1' ? 'Restaurant video and photo portfolio' : 'Our restaurant videos', city, limit, videosOnly, ids } = Astro.props;
+const all = (await getCollection('projects', ({ id, data }) => (!ids || ids.includes(id)) && (data.image || (!city && site.showPortfolioPlaceholders))))
+  .sort((a, b) => (ids ? ids.indexOf(a.id) - ids.indexOf(b.id) : 0) || (city ? Number(b.data.city === city) - Number(a.data.city === city) : 0) || a.data.order - b.data.order);
 const reels = all.filter((p) => p.data.type === 'video').slice(0, limit ? 5 : undefined);
 const Sub = Tag === 'h1' ? 'h2' : 'h3';
 // Five across when that fills every row, otherwise four.
-const columns = limit || reels.length % 5 === 0 ? 5 : 4;
+const columns = limit || ids || reels.length % 5 === 0 ? 5 : 4;
 const photos = all.filter((p) => !videosOnly && p.data.type === 'photo').slice(0, limit ? 4 : undefined);
 ---
 <section class:list={['portfolio wrap', { top: Tag === 'h1' }]} id="portfolio" aria-labelledby="portfolio-title">
-  <div class="head"><Tag id="portfolio-title">{title}</Tag>{limit && <a href="/portfolio/">See the full portfolio <Icon name="arrow" size={16} /></a>}</div>
+  <div class="head"><Tag id="portfolio-title">{title}</Tag>{(limit || ids) && <a href="/portfolio/">See the full portfolio <Icon name="arrow" size={16} /></a>}</div>
   {reels.length > 0 && <ul class="grid" style={`--columns: ${columns}`}>{reels.map((p) => <ProjectTile project={p} />)}</ul>}
   {photos.length > 0 && (
     <Fragment>
@@ -82,7 +84,7 @@ const photos = all.filter((p) => !videosOnly && p.data.type === 'photo').slice(0
 </style>
 
 <script>
-  import { track } from '../scripts/track';
+  import { trackVideo } from '../scripts/video';
   const tiles = [...document.querySelectorAll<HTMLButtonElement>('[data-open-project]')];
   const dialog = document.querySelector<HTMLDialogElement>('[data-player]')!;
   const $ = (s: string) => dialog.querySelector<HTMLElement>(s)!;
@@ -109,18 +111,7 @@ const photos = all.filter((p) => !videosOnly && p.data.type === 'photo').slice(0
     const v = document.createElement('video');
     Object.assign(v, { src: video, poster: image, controls: true, playsInline: true });
     v.setAttribute('aria-label', alt || title);
-    const info = { video_title: title, video_category: category };
-    const reached = new Set<number>();
-    v.addEventListener('play', () => track('video_start', info), { once: true });
-    v.addEventListener('timeupdate', () => {
-      for (const p of [25, 50, 75]) {
-        if (!reached.has(p) && v.duration && (v.currentTime / v.duration) * 100 >= p) {
-          reached.add(p);
-          track('video_progress', { ...info, video_percent: p });
-        }
-      }
-    });
-    v.addEventListener('ended', () => track('video_complete', info), { once: true });
+    trackVideo(v, title, category);
     stage.append(v);
     v.play().catch(() => {});
   }

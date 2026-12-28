@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Portfolio from '../../components/Portfolio.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import Contact from '../../components/Contact.astro';
+import { clients, clientPath } from '../../data/clients';
+---
+<Base title="Restaurant Video & Food Photography Portfolio | Northshot Media"
+  description="Watch restaurant reels, food preparation close-ups and kitchen footage, and browse food and drink photography by Northshot Media."
+  crumbs={[{ name: 'Portfolio', path: '/portfolio/' }]}>
+  <Portfolio as="h1" />
+  <section class="wrap clients" aria-labelledby="clients-title">
+    <h2 id="clients-title">Work by client</h2>
+    <ul>{clients.map((c) => <li><a href={clientPath(c.slug)}><b>{c.name}</b><span>{c.kind}</span></a></li>)}</ul>
+  </section>
+  <Testimonials />
+  <Contact />
+</Base>
+
+<style>
+  .clients { padding-bottom: var(--section); }
+  ul { display: grid; gap: 1rem; margin-top: 1.75rem; }
+  a { display: grid; height: 100%; padding: 1.25rem 1.5rem; background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.25s; }
+  a:hover { box-shadow: inset 0 0 0 1px #6b6b6b; }
+  span { color: var(--muted); font-size: 0.9375rem; }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
+</style>

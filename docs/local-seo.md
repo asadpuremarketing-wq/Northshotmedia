@@ -11,7 +11,8 @@ This has the biggest effect on whether you appear in Google Maps results.
 - [ ] Primary category: **Video production service**. Consider a photography category as a secondary one.
 - [ ] If clients don't visit you, hide the address and set service areas. Google allows up to 20, so all 15 cities fit:
   Hamilton, Caledonia, Brantford, Burlington, Oakville, Mississauga, St. Catharines, Niagara Falls, Welland, Fort Erie, Lincoln, Kitchener, Waterloo, Cambridge, Guelph.
-- [ ] Website link: `https://YOUR-DOMAIN/?utm_source=google&utm_medium=organic&utm_campaign=business_profile`
+- [ ] Phone: **647-951-2786**, exactly as on the website.
+- [ ] Website link: `https://www.northshotmedia.ca/?utm_source=google&utm_medium=organic&utm_campaign=business_profile`
 - [ ] Add the three packages as services, with prices.
 - [ ] Upload real shoot photos and reels, then add new ones every month.
 - [ ] Create one profile only. Separate profiles for cities where you have no staffed office break Google's rules.
@@ -33,7 +34,7 @@ Message to send:
 
 ## 3. Search Console and Bing
 
-- [ ] Add the domain at https://search.google.com/search-console and submit `sitemap-index.xml`.
+- [ ] Add the domain at https://search.google.com/search-console and submit both `sitemap-index.xml` and `video-sitemap.xml`.
 - [ ] Import the same site into https://www.bing.com/webmasters.
 - [ ] After a month, check which city pages get impressions and improve those first.
 
@@ -49,6 +50,6 @@ Use the same name, website and contact details everywhere.
 
 You already have clients in every city. Proof from them is worth more than extra text.
 
-- [ ] Tag each project with its city. It then appears on that city's page as "Filmed in …".
+- [ ] Confirm the city for Kuku’s Chicken, Boccaccio and Icey Bubbles. Tag each project with its city. It then appears on that city's page as "Filmed in …".
 - [ ] Tag each testimonial with its city.
 - [ ] Ask clients to link to you from their website or tag you in posts.

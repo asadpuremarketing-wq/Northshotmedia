@@ -2,15 +2,15 @@
 
 export const site = {
   name: 'Northshot Media',
-  title: 'Restaurant Video & Food Photography in Southern Ontario | Northshot Media',
+  title: 'Restaurant Video Production in Southern Ontario | Northshot Media',
   description:
     'Monthly video content for restaurants, cafés and bakeries in Hamilton, Niagara, Waterloo Region and the western GTA. Filmed on location, from $500 CAD.',
   serviceArea: 'Hamilton, Niagara, Waterloo Region and the western GTA',
   /**
-   * Your business details as they appear on Google. Both are optional and only used in data for search engines.
+   * Your business details as they appear on Google. Both are optional. The city also appears in the footer and on the homepage.
    * Use the exact same wording on Google, Instagram and every directory.
    */
-  baseCity: null as string | null,
+  baseCity: 'Hamilton' as string | null,
   googleProfileUrl: null as string | null,
   /** Shown as a call button and in the footer when added, e.g. '905-555-0100'. */
   phone: '647-951-2786' as string | null,
@@ -84,6 +84,10 @@ export const faqs: Question[] = [
     question: 'What’s included in a monthly package?',
     answer:
       'Every package includes one on-location shoot a month and vertical videos edited for Instagram and Facebook. Essential includes 7 videos, Growth includes 10 and Premium includes 15. Prices are in Canadian dollars.',
+  },
+  {
+    question: 'Do you charge extra for food photography?',
+    answer: 'No. There’s no separate charge for photography. Tell us in your inquiry which dishes or spaces you’d like photographed.',
   },
   {
     question: 'Is Northshot Media part of Pure Marketing?',

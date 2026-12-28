@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { cityPath, regions } from '../data/cities';
+import { servicePath, services } from '../data/services';
 import { nav } from '../data/nav';
 import { sister, site } from '../data/site';
 ---
@@ -14,10 +15,11 @@ import { sister, site } from '../data/site';
         {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`} data-track="call_click" data-label="Footer">{site.phone}</a>}
         {site.socialLinks.length > 0 && <ul>{site.socialLinks.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>}
       </div>
-      <nav aria-label="Footer"><h3>Explore</h3><ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
-      {regions.map((r) => <div><h3>{r.name}</h3><ul>{r.cities.map((c) => <li><a href={cityPath(c.slug)}>{c.name}</a></li>)}</ul></div>)}
+      <nav aria-label="Footer"><h2>Explore</h2><ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul></nav>
+      <div><h2>Services</h2><ul>{services.map((s) => <li><a href={servicePath(s.slug)}>{s.name}</a></li>)}</ul></div>
+      {regions.map((r) => <div><h2>{r.name}</h2><ul>{r.cities.map((c) => <li><a href={cityPath(c.slug)}>{c.name}</a></li>)}</ul></div>)}
     </div>
-    <p class="legal">© {new Date().getFullYear()} {site.name}. Serving {site.serviceArea}.</p>
+    <p class="legal">© {new Date().getFullYear()} {site.name}. {site.baseCity && `Based in ${site.baseCity}, Ontario. `}Serving {site.serviceArea}.</p>
   </div>
 </footer>
 
@@ -27,13 +29,13 @@ import { sister, site } from '../data/site';
   .brand { grid-column: 1 / -1; }
   .brand > :global(svg) { width: 9.5rem; }
   .brand p { margin-top: 1rem; max-width: 19rem; font-size: 0.9375rem; color: var(--muted); }
-  h3 { font: 600 0.875rem/1.4 var(--text); letter-spacing: 0; margin-bottom: 0.6rem; }
+  h2 { font: 600 0.875rem/1.4 var(--text); letter-spacing: 0; margin-bottom: 0.6rem; }
   a { display: block; padding: 0.3rem 0; font-size: 0.9375rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
   a.inline { display: inline; padding: 0; text-decoration: underline; }
   a:hover { color: #fff; }
   .legal { border-top: 1px solid var(--line); padding-block: 1.5rem; font-size: 0.875rem; color: var(--muted); }
   @media (min-width: 64rem) {
-    .columns { grid-template-columns: 1.9fr repeat(5, 1fr); }
+    .columns { grid-template-columns: 1.7fr repeat(6, 1fr); }
     .brand { grid-column: auto; }
   }
 </style>

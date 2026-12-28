@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import ServiceList from '../../components/ServiceList.astro';
+import HowItWorks from '../../components/HowItWorks.astro';
+import AreaList from '../../components/AreaList.astro';
+import Contact from '../../components/Contact.astro';
+---
+<Base title="Restaurant Video & Photography Services | Northshot Media"
+  description="Video and photo content for dine-in restaurants, takeout, cafés, dessert shops and bakeries across Southern Ontario. Reels and food photography, on location."
+  crumbs={[{ name: 'Services', path: '/services/' }]}>
+  <ServiceList as="h1" />
+  <HowItWorks spaced />
+  <AreaList />
+  <Contact />
+</Base>

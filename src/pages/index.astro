@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
 import Hero from '../components/Hero.astro';
 import Packages from '../components/Packages.astro';
 import Portfolio from '../components/Portfolio.astro';
+import ServiceList from '../components/ServiceList.astro';
 import SisterBrand from '../components/SisterBrand.astro';
 import Testimonials from '../components/Testimonials.astro';
 ---
@@ -11,8 +11,8 @@ import Testimonials from '../components/Testimonials.astro';
   <Hero />
   <Packages />
   <Portfolio limit videosOnly />
+  <ServiceList />
   <Testimonials source="direct" />
   <SisterBrand />
   <Testimonials source="google" />
-  <Contact />
 </Base>

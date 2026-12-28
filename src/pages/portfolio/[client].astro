@@ -1,0 +1,86 @@
+---
+import { getEntries } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Contact from '../../components/Contact.astro';
+import Icon from '../../components/Icon.astro';
+import { clients, clientPath, type Client } from '../../data/clients';
+import { cities, cityPath } from '../../data/cities';
+import { services, servicePath } from '../../data/services';
+
+export const getStaticPaths = () => clients.map((client) => ({ params: { client: client.slug }, props: { client } }));
+const { client: c } = Astro.props as { client: Client };
+const videos = await getEntries(c.projects.map((id) => ({ collection: 'projects' as const, id })));
+const [main, ...rest] = await Promise.all(videos.map(async ({ data: d }) => ({ ...d, poster: (await getImage({ src: d.image!, width: 1080, format: 'webp' })).src })));
+const city = cities.find((x) => x.slug === c.city);
+const service = services.find((s) => s.slug === c.service)!;
+const others = clients.filter((o) => o !== c);
+---
+<Base title={c.title} description={c.description} image={main.image} imageAlt={main.alt} videos={videos}
+  crumbs={[{ name: 'Portfolio', path: '/portfolio/' }, { name: c.name, path: clientPath(c.slug) }]}>
+  <section class="wrap top main">
+    <div>
+      <nav aria-label="Breadcrumb"><a href="/portfolio/">Portfolio</a> <span aria-hidden="true">/</span> {c.name}</nav>
+      <h1>{c.name}</h1>
+      <p class="kind">{c.kind}{city && <Fragment>, <a href={cityPath(city.slug)}>{city.name}</a></Fragment>}</p>
+      <p>{c.intro}</p>
+      <h2>{main.category}</h2>
+      <p>{main.description}</p>
+      <div class="actions">
+        <a class="btn btn-white" href="#contact" data-track="cta_click" data-label={`Book a shoot: ${c.name}`}>Book a shoot</a>
+        <a class="btn" href={servicePath(service.slug)}>{service.name} <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+    <video controls playsinline preload="none" poster={main.poster} src={`/media/${main.video}.mp4`} aria-label={main.alt} data-title={main.title} data-category={main.category}></video>
+  </section>
+
+  {rest.length > 0 && (
+    <section class="wrap rest" aria-labelledby="rest-title">
+      <h2 id="rest-title">More from {c.name}</h2>
+      <ul>{rest.map((v) => (
+        <li class:list={{ wide: v.type === 'testimonial' }}>
+          <video controls playsinline preload="none" poster={v.poster} src={`/media/${v.video}.mp4`} aria-label={v.alt} data-title={v.title} data-category={v.category}></video>
+          <h3>{v.category}</h3><p>{v.description}</p>
+        </li>
+      ))}</ul>
+    </section>
+  )}
+  <Contact />
+  <section class="wrap more">
+    <h2>More client work</h2>
+    <ul>{others.map((o) => <li><a href={clientPath(o.slug)}>{o.name}</a></li>)}<li><a href="/portfolio/">Full portfolio</a></li></ul>
+  </section>
+</Base>
+
+<style>
+  p { color: #c8c8c8; }
+  nav { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem; }
+  .main { display: grid; gap: 2.5rem; align-items: center; padding-bottom: var(--section); }
+  .main p { margin-top: 0.9rem; max-width: 36rem; }
+  .main .kind { margin-top: 0.4rem; color: var(--muted); }
+  .main h2 { font-size: 1.25rem; margin-top: 2rem; }
+  .main h2 + p { margin-top: 0.4rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--card); border-radius: var(--radius); }
+  .main > video { max-width: 24rem; }
+  .rest { padding-bottom: var(--section); }
+  .rest ul { display: grid; gap: 2rem 1rem; margin-top: 1.75rem; }
+  .rest h3 { font-size: 1.125rem; margin: 1rem 0 0.3rem; }
+  .wide video { aspect-ratio: 16 / 9; }
+  .more { padding-block: 3rem; }
+  .more h2 { font-size: 1.125rem; }
+  .more ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.5rem; }
+  .more a { display: block; padding: 0.4rem 0; color: #d0d0d0; text-underline-offset: 0.25em; }
+  @media (min-width: 40rem) { .rest ul { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 56rem) { .main { grid-template-columns: 1fr 22rem; gap: 4rem; } .rest ul { grid-template-columns: repeat(4, 1fr); } .wide { grid-column: span 3; } }
+</style>
+
+<script>
+  import { trackVideo } from '../../scripts/video';
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-title]')];
+  videos.forEach((v) => {
+    trackVideo(v, v.dataset.title!, v.dataset.category!);
+    // One at a time.
+    v.addEventListener('play', () => videos.forEach((o) => o !== v && o.pause()));
+  });
+</script>

@@ -30,7 +30,7 @@ export async function handleInquiry(request) {
     return reply(400, { ok: false, error: 'invalid' });
   }
   if (d.trap) return reply(200, { ok: true });
-  if (!d.restaurant || !d.name || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(d.email)) return reply(400, { ok: false, error: 'invalid' });
+  if (!d.restaurant || !d.name || d.phone.replace(/\D/g, '').length < 7 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(d.email)) return reply(400, { ok: false, error: 'invalid' });
 
   const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
   if (!pass) {

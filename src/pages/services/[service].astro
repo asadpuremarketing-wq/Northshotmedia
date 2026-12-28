@@ -1,0 +1,82 @@
+---
+import { getEntries } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Portfolio from '../../components/Portfolio.astro';
+import Packages from '../../components/Packages.astro';
+import Faq from '../../components/Faq.astro';
+import Contact from '../../components/Contact.astro';
+import AreaList from '../../components/AreaList.astro';
+import Icon from '../../components/Icon.astro';
+import { services, servicePath, type Service } from '../../data/services';
+import { clients, clientPath } from '../../data/clients';
+
+export const getStaticPaths = () => services.map((service) => ({ params: { service: service.slug }, props: { service } }));
+const { service: s } = Astro.props as { service: Service };
+const [lead] = await getEntries(s.projects.slice(0, 1).map((id) => ({ collection: 'projects' as const, id })));
+if (!lead?.data.image) throw new Error(`"${s.projects[0]}" in services.ts has no image`);
+const work = clients.filter((c) => c.projects.some((p) => s.projects.includes(p)));
+const others = services.filter((o) => o !== s);
+const isVideo = lead.data.type === 'video';
+---
+<Base title={s.title} description={s.description} image={lead.data.image} imageAlt={lead.data.alt}
+  crumbs={[{ name: 'Services', path: '/services/' }, { name: s.name, path: servicePath(s.slug) }]} service={isVideo} serviceName={s.h1} faq={s.faq}>
+  <section class="wrap top intro">
+    <div>
+      <nav aria-label="Breadcrumb"><a href="/services/">Services</a> <span aria-hidden="true">/</span> {s.name}</nav>
+      <h1>{s.h1}</h1>
+      <p>{s.intro}</p>
+      <div class="actions">
+        <a class="btn btn-white" href="#contact" data-track="cta_click" data-label={`Book a shoot: ${s.name}`}>Book a shoot</a>
+        <a class="btn" href="#packages" data-track="cta_click" data-label="View Packages">View Packages <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+    <div class="photo"><Image src={lead.data.image} alt={lead.data.alt!} widths={[400, 800]} sizes="(min-width: 56rem) 24rem, 100vw" loading="eager" fetchpriority="high" /></div>
+  </section>
+
+  <section class="wrap section about">
+    <h2>Made for {s.group === 'type' ? s.name.toLowerCase() : 'food businesses'}</h2>
+    <div>
+      {s.about.map((t) => <p>{t}</p>)}
+      {work.length > 0 && <p>See the work: {work.map((c, i) => <Fragment>{i > 0 && ', '}<a href={clientPath(c.slug)}>{c.name}</a></Fragment>)}.</p>}
+    </div>
+  </section>
+
+  <section class="wrap ideas">
+    <h2>{s.shotsTitle}</h2>
+    <ul>{s.shots.map((i) => <li class="reveal"><h3>{i.title}</h3><p>{i.text}</p></li>)}</ul>
+  </section>
+
+  {isVideo ? <Portfolio ids={s.projects} title="Watch our work" /> : <div class="gap"></div>}
+  <Packages />
+  <div class="gap"><Faq items={s.faq} title="Common questions" /></div>
+  <Contact />
+  <AreaList />
+
+  <section class="wrap more">
+    <h2>More services</h2>
+    <ul>{others.map((o) => <li><a href={servicePath(o.slug)}>{o.name}</a></li>)}</ul>
+  </section>
+</Base>
+
+<style>
+  p { color: #c8c8c8; }
+  .intro { display: grid; gap: 2.5rem; align-items: center; }
+  .intro nav { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem; }
+  .intro p { max-width: 38rem; margin: 1rem 0 1.75rem; font-size: 1.0625rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  .about { display: grid; gap: 1rem clamp(2rem, 6vw, 6rem); }
+  .about p + p { margin-top: 1rem; }
+  .about a, .more a { text-underline-offset: 0.25em; }
+  .ideas ul { display: grid; gap: 1rem; margin-top: 1.75rem; }
+  .ideas li { background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); padding: 1.5rem; }
+  .ideas h3 { font-size: 1.125rem; margin-bottom: 0.4rem; }
+  .gap { padding-top: var(--section); }
+  .more { padding-bottom: 3rem; }
+  .more h2 { font-size: 1.125rem; }
+  .more ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 0.5rem; }
+  .more a { display: block; padding: 0.4rem 0; color: #d0d0d0; }
+  @media (min-width: 48rem) { .about { grid-template-columns: 1fr 2fr; } .ideas ul { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 56rem) { .intro { grid-template-columns: 1fr 24rem; gap: 4rem; } .photo :global(img) { aspect-ratio: 4 / 5; } }
+</style>

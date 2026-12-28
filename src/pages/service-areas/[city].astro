@@ -11,9 +11,11 @@ import Packages from '../../components/Packages.astro';
 import Faq from '../../components/Faq.astro';
 import Icon from '../../components/Icon.astro';
 import Testimonials from '../../components/Testimonials.astro';
-import { packages } from '../../data/site';
+import { packages, site } from '../../data/site';
 import Contact from '../../components/Contact.astro';
 import { cities, cityPath, type City } from '../../data/cities';
+import { clients, clientPath } from '../../data/clients';
+import { servicePath, services } from '../../data/services';
 
 export const getStaticPaths = () => cities.map((city) => ({ params: { city: city.slug }, props: { city } }));
 const { city } = Astro.props as { city: City };
@@ -22,6 +24,8 @@ const nearby = city.nearby.map((slug) => {
   if (!match) throw new Error(`Unknown nearby city "${slug}" for ${city.name}`);
   return match;
 });
+const types = services.filter((s) => s.group === 'type');
+const localClients = clients.filter((c) => c.city === city.slug);
 // Neighbouring cities in the list get different photos.
 const photos = [
   { src: sandwich, alt: 'Crispy chicken sandwich with pickles, held in gloved hands' },
@@ -41,6 +45,7 @@ const real = (await getCollection('projects')).filter((p) => p.data.image);
 const local = real.filter((p) => p.data.type === 'video' && p.data.city === city.slug).length >= 5;
 ---
 <Base title={`Restaurant Video Production in ${city.name}, ON | Northshot Media`} description={`${city.intro} Monthly packages from $500 CAD.`}
+  image={photo.src} imageAlt={photo.alt}
   crumbs={[{ name: 'Service Areas', path: '/service-areas/' }, { name: city.name, path: cityPath(city.slug) }]} service city={city.name} faq={faq}>
   <section class="wrap top intro">
     <div>
@@ -56,7 +61,7 @@ const local = real.filter((p) => p.data.type === 'video' && p.data.city === city
   </section>
 
   <section class="wrap section about">
-    <div><h2>Dining in {city.name}</h2><p>{city.about}</p><p>We already work with food businesses in {city.name}.</p></div>
+    <div><h2>Dining in {city.name}</h2><p>{city.about}</p><p>{city.name === site.baseCity && `Northshot Media is based in ${city.name}. `}We already work with food businesses in {city.name}{localClients.length > 0 && <Fragment>, including {localClients.map((c) => <a href={clientPath(c.slug)}>{c.name}</a>)}</Fragment>}. See how we film for {types.map((s, i) => <Fragment>{i > 0 && (i === types.length - 1 ? ' and ' : ', ')}<a href={servicePath(s.slug)}>{s.name.toLowerCase()}</a></Fragment>)}.</p></div>
     <div><h3>Areas we cover</h3><ul>{city.places.map((p) => <li><Icon name="pin" size={16} />{p}</li>)}</ul></div>
   </section>
 
@@ -87,6 +92,7 @@ const local = real.filter((p) => p.data.type === 'video' && p.data.city === city
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .about { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); }
   .about p { margin-top: 0.9rem; max-width: 42rem; }
+  .about p a { text-underline-offset: 0.25em; }
   .about h3 { font-size: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; }
   .about li { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; color: #d0d0d0; }
   .ideas ul { display: grid; gap: 1rem; margin-top: 1.75rem; }

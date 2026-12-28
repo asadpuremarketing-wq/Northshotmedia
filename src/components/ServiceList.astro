@@ -1,0 +1,31 @@
+---
+/** Links to every page in services.ts. */
+import Icon from './Icon.astro';
+import { servicePath, services, type Service } from '../data/services';
+interface Props { as?: 'h1' | 'h2' }
+const { as: Tag = 'h2' } = Astro.props;
+const Sub = Tag === 'h1' ? 'h2' : 'h3';
+const card = (s: Service) => ({ href: servicePath(s.slug), ...s });
+---
+<section class:list={['wrap services', { top: Tag === 'h1' }]} aria-labelledby="services-title">
+  <Tag id="services-title">{Tag === 'h1' ? 'Video and photo services for restaurants' : 'Who we film for'}</Tag>
+  <p>{Tag === 'h1' ? 'We work only with food businesses. Choose your type of restaurant or the content you need.' : 'Every kind of food business needs something different on camera. Find yours.'}</p>
+  <ul>
+    {services.map(card).map((s) => (
+      <li class="reveal"><a href={s.href}><span class="chip"><Icon name={s.icon} size={22} /></span><Sub class="name">{s.name}</Sub><span class="short">{s.short}</span></a></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .services { padding-bottom: var(--section); }
+  p { margin-top: 0.75rem; color: #c4c4c4; max-width: 38rem; }
+  ul { display: grid; gap: 1rem; margin-top: 2.25rem; }
+  a { display: grid; align-content: start; height: 100%; padding: 1.5rem; background: var(--card); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; transition: box-shadow 0.25s; }
+  a:hover { box-shadow: inset 0 0 0 1px #6b6b6b; }
+  .chip { background: #000; }
+  .name { font-size: 1.125rem; margin: 1.1rem 0 0.35rem; }
+  .short { color: var(--muted); }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(3, 1fr); } }
+</style>

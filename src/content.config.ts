@@ -23,6 +23,8 @@ const projects = defineCollection({
         /** YYYY-MM-DD. With a description, makes the video eligible for Google video results. */
         published: z.iso.date().optional(),
         description: z.string().optional(),
+        /** Length of the video. */
+        seconds: z.number().optional(),
       })
       .refine((p) => !p.image || p.alt, 'Add "alt" text describing the image')
       .refine((p) => p.type === 'photo' || !p.video === !p.image, 'A video needs both "video" and "image"'),
