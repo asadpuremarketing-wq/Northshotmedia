@@ -15,7 +15,10 @@ export const site = {
   /** Shown as a call button and in the footer when added, e.g. '905-555-0100'. */
   phone: '647-951-2786' as string | null,
   /** Full profile links, e.g. 'https://www.instagram.com/yourname'. Shown in the footer when added. */
-  socialLinks: [] as { label: string; url: string }[],
+  socialLinks: [
+    { label: 'Instagram', url: 'https://www.instagram.com/northshotmedia/' },
+    { label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61597806346562' },
+  ] as { label: 'Instagram' | 'Facebook'; url: string }[],
   /** Show labelled frames for portfolio entries that have no media yet. Set to false to hide them. */
   showPortfolioPlaceholders: false,
 };
